@@ -21,7 +21,7 @@ export class Play {
 
   // ── 畫面上的按鈕 ──
   open() {
-    const H = this.H = $('#hud'), k = (t) => `<kbd>${t}</kbd>`; H.hidden = false; H.className = matchMedia('(hover:hover) and (pointer:fine)').matches ? 'keys' : '';
+    const H = this.H = $('#hud'), k = (t) => `<kbd>${t}</kbd>`; H.hidden = false; H.style.visibility = ''; H.className = matchMedia('(hover:hover) and (pointer:fine)').matches ? 'keys' : '';
     H.innerHTML = `<div class="vig"></div><div class="stick idle"><i></i></div><div class="chips">${this.f.pets.map((P) => `<div class="chip"><svg class="ring" viewBox="0 0 46 46" width="46" height="46"><circle cx="23" cy="23" r="21" pathLength="100" stroke-dasharray="0 200"/></svg>${icon(P.sp, 25)}<span class="ok">${icon('check', 15, 3)}</span></div>`).join('')}</div><div class="sun"><i></i></div><button class="ic" id="bPause" data-a="pause" aria-label="暫停">${icon('pause')}</button><div class="tip"></div><div class="van">${icon('van', 27)}</div><div class="pip"></div>
 <div class="tools">${this.kit.map((t, i) => `<button class="tool" data-t="${t}" aria-label="${TN[t]}">${icon(t, 28)}${t === 'can' ? '<u></u>' : ''}${k(i + 1)}</button>`).join('')}</div><button class="duck" aria-label="蹲下" aria-pressed="false">${icon('duck', 32)}${k('C')}</button><button class="act off" aria-label="動作"><span></span>${k('E')}</button>`;
     this.q = (s) => $(s, H); this.chips = [...H.querySelectorAll('.chip')]; this.bubs = []; this.label = ''; const down = (s, f) => { for (const b of H.querySelectorAll(s)) b.addEventListener('pointerdown', (e) => { e.preventDefault(); f(b); }); };
@@ -30,7 +30,7 @@ export class Play {
     addEventListener('keydown', (e) => { if (e.repeat || this.paused || e.ctrlKey || e.metaKey) return; const n = +e.key; if (n >= 1 && n <= this.kit.length) this.tool(this.kit[n - 1]); else if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { this.wantAct = true; e.preventDefault(); } else if (e.code === 'KeyC' || e.code === 'ShiftLeft') this.crouch(); else this.keys.add(e.code); }, o); addEventListener('keyup', (e) => this.keys.delete(e.code), o);
     audio.ambient(this.f.L.light); audio.music(this.C.k); this.t0 = 0; this.hud(0);
   }
-  close() { this.dead = true; this.sig?.abort(); if (this.H) { this.H.hidden = true; this.H.innerHTML = ''; } audio.purr(0); audio.motor(0); this.st?.dispose(); }
+  close() { this.dead = true; this.sig?.abort(); if (this.H) { this.H.hidden = true; this.H.style.visibility = ''; this.H.innerHTML = ''; } audio.purr(0); audio.motor(0); this.st?.dispose(); }
   pause(v) { this.paused = v; this.letGo(); if (this.H) this.H.style.visibility = v ? 'hidden' : ''; audio.purr(0); audio.motor(0); }
   letGo() { this.keys.clear(); this.ptr.clear(); this.stick = null; this.jx = this.jy = 0; this.home(); }
   home() { const s = this.H && this.q('.stick'); if (!s || this.stick) return; const low = gfx.h < 480; s.style.left = `${low ? 104 : 92}px`; s.style.top = `${gfx.h - (low ? 88 : 104)}px`; s.className = `stick idle${this.H.className === 'keys' ? ' off' : ''}`; s.style.display = this.H.className === 'keys' ? 'none' : ''; s.firstElementChild.style.transform = ''; }
