@@ -1,0 +1,5 @@
+// 先抓網路最新版（跟伺服器確認過，不吃瀏覽器的舊快取），離線時用自己的快取
+const C = 'stray-home-1', own = (r) => new URL(r.url).origin === location.origin;
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(['./', 'index.html', 'style.css', 'app.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'].map((u) => new Request(u, { cache: 'reload' }))))); });
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('stray-home-') && n !== C).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => { const q = e.request; if (q.method !== 'GET' || !q.url.startsWith('http')) return; e.respondWith((own(q) ? fetch(q, { cache: 'no-cache' }) : fetch(q)).then((r) => { if (r.ok || r.type === 'opaque') { const k = r.clone(); e.waitUntil(caches.open(C).then((c) => c.put(q, k))); } return r; }).catch(() => caches.match(q, { ignoreSearch: own(q) }).then((r) => r || Response.error()))); });
