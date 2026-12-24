@@ -63,7 +63,7 @@ svg{display:block;flex:none}
 .note b{font:400 24px/1.1 var(--mark);letter-spacing:.04em}
 .note p{font:17.6px/1.46 var(--hand);margin:7px 0 auto}
 .note .ft{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:var(--soft);font-size:14.5px}
-.note .who{display:flex;gap:1px;color:var(--pine)}
+.note .who{display:flex;gap:1px;color:var(--pine)}.note .who svg:nth-last-child(n+4),.note .who svg:nth-last-child(n+4)~svg{width:17px;height:17px}
 .note.new:after{content:"";position:absolute;inset:-5px;border:2.4px solid var(--red);border-radius:47% 53% 44% 56%/9% 7% 10% 8%;opacity:.75;pointer-events:none}
 .note.off{background:rgba(251,250,244,.34)!important;box-shadow:none;color:#5d7a6d;align-items:center;justify-content:center;gap:6px;cursor:default}.note.off:before{display:none}
 .note.moon{background:#49566f!important;color:#f3ecd6}.note.moon .ft,.note.moon .who{color:#c9d0de}.note.moon b{display:flex;gap:7px;align-items:center}
