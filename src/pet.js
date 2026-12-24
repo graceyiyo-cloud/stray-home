@@ -223,6 +223,7 @@ export class Pet {
     // 頭：看向目標，看不到的角度就用眼睛補
     let yaw = p.hY + p.sY + p.cY + p.nY, pit = p.pitch, lx = 0, ly = 0; const base = yaw;
     if (c.look && name !== 'sleep') { this.group.updateMatrixWorld(); _v.set(c.look.x, c.look.y, c.look.z); this.body.worldToLocal(_v).sub(PD); _v.y -= 0.04; const wy = Math.atan2(_v.x, _v.z), wp = Math.atan2(_v.y, Math.hypot(_v.x, _v.z)), dy = wrap(wy - base), lim = Math.abs(dy) > 2.3 ? 0.15 : 1; yaw = base + clamp(dy, -1.2, 1.2) * lim; pit = clamp(wp, -0.75, 0.75); lx = clamp((dy * lim - (yaw - base)) * 1.2 + (yaw - this.hy) * 1.4, -1, 1); ly = clamp((wp - this.hx) * 1.2, -1, 1); }
+    if (!Number.isFinite(yaw + pit)) { yaw = base; pit = lx = ly = 0; } // 目標算不出來就看前面
     const hk = c.snap ? 1 : 1 - Math.exp(-dt * (cat ? 9 : 7)); this.hy += wrap(yaw - this.hy) * hk; this.hx += (pit - this.hx) * hk; this.hr += ((c.tilt || 0) + p.roll - this.hr) * (c.snap ? 1 : 1 - Math.exp(-dt * 7));
     const nod = c.groom || name === 'groom' ? Math.sin(T * 9) * 0.12 : name === 'eat' ? Math.sin(T * 11) * 0.07 : 0; _q.setFromEuler(_e.set(-this.hx + nod - mv * 0.03 * Math.sin(this.phase * TAU * 2), this.hy, this.hr)); put(HEAD, PD, _q);
     // 耳朵

@@ -47,6 +47,7 @@ svg{display:block;flex:none}
 .strip:active{transform:rotate(1.4deg) translateY(4px)}
 .strip.torn{animation:torn .42s cubic-bezier(.5,.05,.8,.6) forwards;z-index:3}@keyframes torn{0%{transform:none}25%{transform:rotate(5deg) translateY(7px)}100%{transform:rotate(17deg) translate(26px,210px)}}
 .flag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;height:34px;padding:0 12px 0 9px;border-radius:9px 11px 11px 3px;background:var(--paper);color:var(--ink);font-size:15.5px;white-space:nowrap;pointer-events:auto;box-shadow:0 5px 12px -6px rgba(53,64,60,.5)}
+.flag[data-at="2"],.flag[data-at="6"]{border-radius:11px 9px 3px 11px}.flag[data-at="3"]{border-radius:3px 11px 11px 9px}
 .flag svg{color:var(--red)}
 .flag:before{content:"";position:absolute;inset:-8px -5px}
 
