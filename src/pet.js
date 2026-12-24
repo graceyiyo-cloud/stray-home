@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { sculpt } from './sculpt.js';
 import { painter, COATS } from './coats.js';
+import { Ground } from './ground.js';
 import { clamp, damp, lerp, smooth, wrap, TAU } from './util.js';
 
 const HIPS = 0, SPINE = 1, CHEST = 2, NECK = 3, HEAD = 4, EARL = 5, EARR = 6, TAIL = 7, TN = 6, LEG = 13, PAW = 17; // 腿與腳的順序：左前、右前、左後、右後（牠自己的左邊是 +x）
@@ -185,7 +186,7 @@ export class Pet {
     this.look = look; SKIN ||= lambert(false); HAIR ||= lambert(true);
     const body = look.body || look.sp, b = this.b = base(body, look.tip), s = this.s = b.s, coat = COATS[look.coat], col = paint(b, body, look.coat, look.tip || '', look.seed || 0);
     this.set = POSES[body === 'pup' ? 'pup' : s.sp]; this.cat = s.sp === 'cat'; this.unit = s.sc || 1;
-    const G = this.group = new THREE.Group(), B = this.body = new THREE.Group(); G.add(B); G.scale.setScalar(this.unit);
+    const G = this.group = new THREE.Group(), B = this.body = new THREE.Group(); G.add(B); G.scale.setScalar(this.unit); this.ground = new Ground(G);
     const rest = [s.hips, s.spine, s.chest, s.neck, s.head]; for (const x of [1, -1]) rest.push([x * s.ear.x, s.hc[1] + s.ear.y, s.hc[2] + s.ear.z]); this.seg = s.tl / TN; for (let i = 0; i < TN; i++) rest.push([0, s.tail[1], s.tail[2] - i * this.seg]);
     for (const [j] of [[s.jf], [s.jb]]) for (const x of [1, -1]) rest.push([x * j[0], j[1], j[2]]); for (const j of [s.pf, s.pb]) for (const x of [1, -1]) rest.push([x * j[0], j[1], j[2]]);
     this.rest = rest; this.bones = rest.map((p) => { const o = new THREE.Bone(); o.position.fromArray(p); B.add(o); return o; }); B.updateMatrixWorld(true); const skel = this.skel = new THREE.Skeleton(this.bones);
@@ -238,11 +239,12 @@ export class Pet {
       if (this.look.legs3 && i === 3) { r.scale.set(0.9, 0.34, 0.9); a.scale.setScalar(0.001); a.position.copy(_v).add(_d.set(0, -0.05, 0)); }
     }
     this.body.rotation.z = p.turn; this.body.position.y = p.lift; // 翻肚
+    { const w = s.hips[0] + (cat ? 0.05 : 0.07), P4 = [PAW, PAW + 1, PAW + 2, PAW + 3].map((i) => b[i].position), low = clamp(1.9 - 2 * Math.min(PH.y / s.hips[1], PC.y / s.chest[1])); const up = +!!(c.air ?? this.airy); this.air = c.snap || !dt ? up : damp(this.air || 0, up, 14, dt); this.ground.set(Math.min(PH.x - w, PC.x - w, ...P4.map((q) => q.x - 0.02)), Math.max(PH.x + w, PC.x + w, ...P4.map((q) => q.x + 0.02)), Math.min(PH.z - w * 0.8, ...P4.map((q) => q.z - 0.02)), Math.max(PC.z, ...P4.map((q) => q.z + 0.035)), name === 'held' ? 0 : lerp(0.4, 0.6, low) * (1 - this.air), c.bend && [c.bend[0] / this.unit, c.bend[1]]); }
     // 表情
     this.blink -= dt; if (this.blink < 0) { this.blink = c.slow ? 2.2 + Math.random() * 2 : 1.6 + Math.random() * 4; this.bl = c.slow ? 1.5 : 0.22; this.bd = this.bl; } this.bl = Math.max(0, this.bl - dt); const bk = this.bl > 0 ? 1 - Math.sin((1 - this.bl / this.bd) * Math.PI) ** 0.5 : 1; this.mood = damp(this.mood, c.happy || 0, 8, dt || 1); const op = Math.min(p.open, lerp(1, c.sleepy ? 0.35 : 1, c.sleepy || 0), 1 - this.mood) * (c.stare ? 1 : bk), sm = lerp(p.smile, 0.8, this.mood); this.openE = op;
     for (const e of this.eyes) { const uu = e.material.uniforms; uu.uOpen.value = clamp(op + (al > 0.4 ? 0.1 : 0)); uu.uSmile.value = sm; uu.uPupil.value = clamp(damp(uu.uPupil.value, c.pupil ?? lerp(p.pupil, 1, al), 8, dt || 1)); uu.uLook.value.set(lx * (1), ly); uu.uGlow.value = c.glow || 0; }
     const mo = Math.max(p.mouth, c.mouth || 0) * (cat ? 1 : 0.8 + 0.2 * Math.sin(T * 12)); this.mouthM.visible = mo > 0.05; this.mouthM.scale.set(0.7 + mo * 0.45, 0.25 + mo * 1.05, 1); if (this.whisk) this.whisk.rotation.x = 0;
   }
   headPos(v = new V3()) { return this.bones[HEAD].getWorldPosition(v); }
-  dispose() { this.group.removeFromParent(); for (const e of this.eyes) e.material.dispose(); this.skin.geometry.dispose(); this.fg.dispose(); this.skel.dispose(); }
+  dispose() { this.group.removeFromParent(); this.ground.dispose(); for (const e of this.eyes) e.material.dispose(); this.skin.geometry.dispose(); this.fg.dispose(); this.skel.dispose(); }
 }

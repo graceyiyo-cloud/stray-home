@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { sculpt, carve, SD } from './sculpt.js';
 import { Kit } from './kit.js';
+import { Ground } from './ground.js';
 import { clamp, damp, lerp, smooth, wrap, TAU } from './util.js';
 
 const { Vector3: V3, Quaternion: Q4 } = THREE, { smin, smax, box } = SD;
@@ -85,7 +86,7 @@ const RQ = [1, -1].map((s) => basis(_a.set(AD[0] * s, AD[1], 0), _b.set(0, 0, -1
 
 export class Human {
   constructor(look) {
-    this.look = look = { hair: ['short', '#5a4a42'], top: ['tee', '#f2ede2'], bot: ['pants', '#7f93a5'], ...look }; MAT ||= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); this.group = new THREE.Group(); const B = this.body = new THREE.Group(); this.group.add(B); this.unit = look.h || 1; this.group.scale.setScalar(this.unit); this.bones = REST.map((p) => { const o = new THREE.Bone(); o.position.fromArray(p); B.add(o); return o; }); B.updateMatrixWorld(true);
+    this.look = look = { hair: ['short', '#5a4a42'], top: ['tee', '#f2ede2'], bot: ['pants', '#7f93a5'], ...look }; MAT ||= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); this.group = new THREE.Group(); const B = this.body = new THREE.Group(); this.group.add(B); this.ground = new Ground(this.group); this.unit = look.h || 1; this.group.scale.setScalar(this.unit); this.bones = REST.map((p) => { const o = new THREE.Bone(); o.position.fromArray(p); B.add(o); return o; }); B.updateMatrixWorld(true);
     this.skel = new THREE.Skeleton(this.bones); this.mesh = new THREE.SkinnedMesh(humanGeo(look), MAT); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; B.add(this.mesh); this.mesh.bind(this.skel, new THREE.Matrix4()); const hs = this.hs = look.kid ? 1.16 : 1.04; this.chestO = new THREE.Group(); B.add(this.chestO);
     // 臉
     const H = this.head = this.bones[HEAD], o = REST[HEAD], ink = new THREE.MeshLambertMaterial({ color: '#463a37' }), wh = new THREE.MeshBasicMaterial({ color: '#fffaf0' }), bl = new THREE.MeshLambertMaterial({ color: new THREE.Color(look.skin || SKINS[1]).lerp(new THREE.Color('#e58b7c'), 0.45) }), S = memoSphere(), at = (m, x, y, z) => { m.position.set(x, HC[1] + y - o[1], z); return m; }; this.eyes = []; this.lids = []; const brow = new THREE.Color(look.hair[0] === 'none' ? '#8d8078' : look.hair[1]).multiplyScalar(0.9);
@@ -106,10 +107,11 @@ export class Human {
       const pole = _d.set(s * p[L + 'e'], -0.35, -1).normalize(), E = ik(A, H, L1, L2, pole, new V3()); const d1 = E.clone().sub(A), pr = _b.copy(E).sub(A).cross(_c.copy(H).sub(E)); const bend = pr.lengthSq() > 1e-7 ? _c.copy(E).sub(_x.copy(A).add(H).multiplyScalar(0.5)).normalize().clone() : pole.clone(); basis(d1, bend, _q).multiply(RQ[i]); put(UA[i], A.clone(), _q); basis(H.clone().sub(E), bend, _q).multiply(RQ[i]); put(FA[i], E, _q); put(HA[i], H.clone(), _q);
       const J = new V3().fromArray(HIPJ); J.x *= s; J.sub(_d.fromArray(REST[HIPS])).applyQuaternion(QH).add(PH); const fo = foot[i], F = new V3(s * (ANK[0] + p.fx), ANK[1] + (i ? p.fry : p.fly) + fo[1] * mv, (i ? p.fr : p.fl) * (cr ? 1 - mv * 0.6 : 1) + fo[0] * mv), K = ik(J, F, 0.312, 0.312, _d.set(s * (cr || p.dy < -0.2 ? 0.32 : 0.06), 0, 1).normalize(), new V3()), kn = _d.copy(K).sub(_x.copy(J).add(F).multiplyScalar(0.5)); const kp = kn.lengthSq() > 1e-7 ? kn.normalize().clone() : new V3(0, 0, 1); basis(K.clone().sub(J), kp, _q).multiply(LQ); put(TH[i], J, _q); basis(F.clone().sub(K), kp, _q).multiply(LQ); put(SH[i], K, _q); put(FT[i], F, _q.setFromEuler(_e.set((i ? p.frp : p.flp) * (cr ? 1 - mv : 1) + fo[2] * mv, s * 0.1, 0, 'YXZ')));
     }
+    { const A = b[FT[0]].position, B = b[FT[1]].position, sit = p.dy < -0.3 ? PH.z - 0.14 : 9; this.ground.set(Math.min(A.x, B.x) - 0.085, Math.max(A.x, B.x) + 0.085, Math.min(A.z - 0.08, B.z - 0.08, sit), Math.max(A.z, B.z) + 0.16, 0.5 - 0.2 * run * mv); }
     this.blink -= dt; if (this.blink < 0) { this.blink = 1.5 + Math.random() * 4; this.bl = 0.14; } this.bl = Math.max(0, this.bl - dt); const mood = c.mood || 'smile', shut = mood === 'joy' || c.shut, close = this.bl > 0 ? 0.12 : 1; for (let i = 0; i < 2; i++) { this.eyes[i].visible = !shut; this.eyes[i].scale.y = close * (mood === 'wow' ? 1.18 : 1); this.lids[i].visible = !!shut; this.brow[i].position.y = HC[1] + (mood === 'worry' ? 0.036 : mood === 'wow' ? 0.046 : 0.032) - REST[HEAD][1]; this.brow[i].rotation.z = (i ? 1 : -1) * (mood === 'worry' ? -0.32 : 0.06) * -1; } const open = mood === 'joy' || mood === 'wow' || (c.talk && Math.sin(T * 13) > 0); const grin = mood === 'joy' && !c.talk; this.grin.visible = grin; this.mouth.visible = !!open && !grin; this.smile.visible = !open; this.smile.scale.y = mood === 'worry' ? 0.8 : mood === 'flat' ? -0.25 : -1;
   }
   handPos(i, v = new V3()) { return this.body.localToWorld(v.copy(this.hand[i])); }
-  dispose() { this.group.removeFromParent(); this.skel.dispose(); }
+  dispose() { this.group.removeFromParent(); this.ground.dispose(); this.skel.dispose(); }
 }
 function ik(A, T, l1, l2, pole, out) { _x.copy(T).sub(A); const d = _x.length(), L = clamp(d, 0.05, l1 + l2 - 0.003); _x.multiplyScalar(1 / (d || 1)); if (d > L) T.copy(A).addScaledVector(_x, L); const a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); _y.copy(pole).addScaledVector(_x, -pole.dot(_x)).normalize(); return out.copy(A).addScaledVector(_x, a).addScaledVector(_y, h); }
 let SG, AG, BG, GG; const grinG = () => (GG ||= new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)); const memoSphere = () => (SG ||= new THREE.SphereGeometry(1, 14, 10)), arc = () => (AG ||= new THREE.TorusGeometry(0.0175, 0.0034, 6, 14, Math.PI).translate(0, -0.006, 0).scale(1, 0.72, 1)), browG = () => (BG ||= new THREE.CapsuleGeometry(0.0048, 0.026, 4, 8).rotateZ(Math.PI / 2));

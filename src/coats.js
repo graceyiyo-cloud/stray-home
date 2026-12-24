@@ -84,7 +84,7 @@ export function painter(coat, g, seed = 0) {
       r = M(M(M(r, c.dark, S(0.4, 0.95, ny) * 0.55 + (tail ? 0.25 : 0)), c.base, n1 * 0.4), [c.dark[0] * 0.78, c.dark[1] * 0.7, c.dark[2] * 0.62], ear * 0.85);
       return M(r, c.light, Math.max(bib, mz * 0.9, head ? S(-0.1, -0.7, ny) : 0, leg ? sock(y, 0.09) * 0.9 : 0, tail ? S(0.1, -0.6, ny) * 0.7 : 0));
     }
-    if (c.pat === 'dogbib') return M(M(r, c.dark, n1 * 0.6), c.light, Math.max(!head && !tail && !leg ? S(0.55, 0.85, nz) * S(0.028, 0.012, Math.abs(x)) * S(g.by + 0.17, g.by + 0.12, y) * S(g.by, g.by + 0.04, y) : 0, leg ? sock(y, 0.045) * 0.9 : 0));
+    if (c.pat === 'dogbib') { const t = Math.min(1, Math.max(0, (y - g.by + 0.01) / 0.18)), w = 0.036 * Math.sin(Math.PI * t ** 1.25) + (n1 - 0.5) * 0.012; return M(M(r, c.dark, n1 * 0.6), c.light, Math.max(!head && !tail && !leg ? S(0.4, 0.75, nz) * S(w + 0.01, w - 0.008, Math.abs(x)) * S(0, 0.12, t) * S(1, 0.88, t) : 0, leg ? sock(y, 0.045) * 0.9 : 0)); }
     if (c.pat === 'dogtan') {
       const brow = head ? 1 - S(0.011, 0.017, Math.hypot(Math.abs(x) - g.ex * 0.82, y - g.ey - g.er * 1.45, (z - g.ez) * 0.4)) : 0, cheek = head ? mz * S(0.012, 0.022, Math.abs(x)) : 0;
       return M(M(r, c.dark, n1 * 0.6), c.light, Math.max(brow, cheek * 0.95, head ? S(-0.35, -0.8, ny) : 0, leg ? sock(y, 0.13) : 0, !head && !tail && !leg ? S(0.4, 0.8, nz) * (1 - S(0.012, 0.03, Math.abs(Math.abs(x) - 0.038))) * S(g.by + 0.16, g.by + 0.1, y) : 0));

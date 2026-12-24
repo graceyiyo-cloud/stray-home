@@ -29,7 +29,7 @@ void main(){vec3 d=normalize(vD);float y=max(d.y,0.);vec3 c=mix(uH,uT,pow(smooth
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` })); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-    this.hemi = new THREE.HemisphereLight('#fff', '#fff', 1); this.sun = new THREE.DirectionalLight('#fff', 1); const sh = this.sun.shadow; this.sun.castShadow = true; sh.mapSize.set(shadow, shadow); Object.assign(sh.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: 70 }); sh.bias = -0.0006; sh.normalBias = 0.035; sh.radius = 3; scene.add(this.hemi, this.sun, this.sun.target); scene.fog = new THREE.Fog('#fff', 18, 74); this.lamps = []; this.pool = []; this.focus = new V3();
+    this.hemi = new THREE.HemisphereLight('#fff', '#fff', 1); this.sun = new THREE.DirectionalLight('#fff', 1); const sh = this.sun.shadow; this.sun.castShadow = true; sh.mapSize.set(shadow, shadow); Object.assign(sh.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: 70 }); sh.bias = -0.00015; sh.normalBias = 0.012; sh.radius = 3; scene.add(this.hemi, this.sun, this.sun.target); scene.fog = new THREE.Fog('#fff', 18, 74); this.lamps = []; this.pool = []; this.focus = new V3();
   }
   lights(n) { for (let i = 0; i < n; i++) { const l = new THREE.PointLight('#ffd79a', 0, 8, 1.6); this.pool.push(l); this.scene.add(l); } }
   addLamp(p, color, r) { this.lamps.push({ p, color: C(color), r }); }

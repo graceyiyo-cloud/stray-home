@@ -21,7 +21,7 @@
 - 發布新版時把 `sw.js` 第二行的 `stray-home-1` 加一號
 - `src/data.js` 通報、每隻貓狗的個性與文字、想領養的人，改文字或難度改這一份；`places.js` 七個場景的擺設和躲藏點；`field.js` 抓捕規則（不碰畫面）
 - `stage.js` 現場的畫面與鏡頭；`play.js` 現場的操作與提示；`adopt.js` 照顧、拍照、公告、領養；`rooms.js` 首頁、診所、照相館、新家；`main.js` 頁面、返回鍵、相簿
-- `pet.js`、`coats.js` 貓狗的身體、動作、毛色；`human.js`、`gear.js` 人物；`scene.js`、`props.js`、`sights.js`、`vehicles.js`、`leaves.js` 街景；`audio.js` 音樂音效（全部即時合成，沒有音檔）
+- `pet.js`、`coats.js` 貓狗的身體、動作、毛色；`human.js`、`gear.js` 人物；`ground.js` 腳下的陰影；`scene.js`、`props.js`、`sights.js`、`vehicles.js`、`leaves.js` 街景；`audio.js` 音樂音效（全部即時合成，沒有音檔）
 - 新增圖示：改 `tools/icons.mjs` 的清單，再執行 `node tools/icons.mjs <lucide 的 icons 資料夾>`
 - 進度存在瀏覽器 localStorage（`stray-home.v1`），照片存在 IndexedDB（`stray-home`），只在自己的裝置上
 
