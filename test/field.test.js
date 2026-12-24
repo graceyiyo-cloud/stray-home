@@ -4,6 +4,7 @@ import { Field, Nav } from '../src/field.js';
 import { layout, ORDER } from '../src/places.js';
 import { CASES, PETS, casePets, nightCase } from '../src/data.js';
 import { dist } from '../src/util.js';
+import { stamped } from '../tools/stamp.mjs';
 
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } }, step = (f, s, I = {}) => { for (let i = 0; i < s * 30; i++) f.step(1 / 30, I); };
 // 地圖：每個躲藏點都走得到
@@ -21,6 +22,7 @@ const T = {}, run = (k, pets, s, tag, max) => { const r = play(k, pets, { seed: 
 for (let s = 1; s <= 8; s++) for (const c of CASES) run(c.k, casePets(c, s), s, `${c.k} 第 ${s} 次`, 1);
 const calm = Object.values(T).flat().filter((r) => !r.scares).length, all = Object.values(T).flat().length; ok(calm / all > 0.9, `一次都不嚇到的比例 ${calm}/${all}`); let night = 0; for (let i = 1; i <= 60; i++) { const c = nightCase(i); if (run(c.k, casePets(c, i), i, `夜巡 ${i}`, 1.4).over) night++; }
 for (const c of CASES) { const r = play(c.k, casePets(c, 3), { seed: 3, noisy: true, max: 160 }); ok(r.t > 0, `${c.k} 橫衝直撞也不會當掉`); }
+ok(stamped(), '版本號不是最新的，請先執行 npm run build');
 // 玩到一半一直有人衝過來：跳起來一定會落地，躲藏點不會被佔著不放
 {
   let air = 0, kept = 0; const free = (P) => !['done', 'carry', 'lead', 'caged', 'claw'].includes(P.st);

@@ -2,6 +2,8 @@
 
 3D 網頁小遊戲：找到躲在街上的浪貓浪狗，安撫牠們、帶去結紮，再貼公告幫牠們找一個家（手機、電腦皆可，可安裝成 PWA）。電腦上直接點兩下 `index.html` 就能玩。
 
+線上版：https://graceyiyo-cloud.github.io/stray-home/（GitHub Pages，push 到 `main` 自動更新）
+
 ## 玩法
 1. **接通報**：公布欄有七則通報（早餐店、公園、停車場、菜市場、河堤、廟口、夾娃娃機店），一關一關開放，共十八隻。過了停車場會多一張「夜巡」，每晚隨機幾隻，可以一直玩。
 2. **找到牠**：貓狗躲在車底、草叢、紙箱、布簾後、水管、機車座墊、樹上、牆上、娃娃機裡。會叫、會發出窸窣聲，也會留下腳印。蹲下才看得到車底。
@@ -18,7 +20,7 @@
 ## 開發
 - `npm install` 後 `npm run build`，把 `src/` 打包成 `app.js`（改完 `src/` 一定要重新打包）
 - `npm test`：機器人把七關各玩八次、夜巡六十晚，並檢查規則、地圖走不走得到、文字是否齊全
-- 發布新版時把 `sw.js` 第二行的 `stray-home-1` 加一號
+- 打包時 `tools/stamp.mjs` 會依內容換掉 `index.html`、`sw.js` 裡的版本號，不用手動改（GitHub Pages 讓瀏覽器把檔案留用 10 分鐘，靠版本號才會馬上換成新版）
 - `src/data.js` 通報、每隻貓狗的個性與文字、想領養的人，改文字或難度改這一份；`places.js` 七個場景的擺設和躲藏點；`field.js` 抓捕規則（不碰畫面）
 - `stage.js` 現場的畫面與鏡頭；`play.js` 現場的操作與提示；`adopt.js` 照顧、拍照、公告、領養；`rooms.js` 首頁、診所、照相館、新家；`main.js` 頁面、返回鍵、相簿
 - `pet.js`、`coats.js` 貓狗的身體、動作、毛色；`human.js`、`gear.js` 人物；`ground.js` 腳下的陰影；`scene.js`、`props.js`、`sights.js`、`vehicles.js`、`leaves.js` 街景；`audio.js` 音樂音效（全部即時合成，沒有音檔）
