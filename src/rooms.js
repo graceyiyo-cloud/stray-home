@@ -1,7 +1,7 @@
 // 室內場景：中途之家、動物醫院、攝影角，還有每一隻的新家
 import * as THREE from 'three';
 import { Kit, mat, tex, sign, fitText, FONT, canvasTex } from './kit.js';
-import { Atmos } from './scene.js';
+import { Atmos, freeScene } from './scene.js';
 import { Pet, FUR } from './pet.js';
 import { Human } from './human.js';
 import { Fx } from './fx.js';
@@ -84,7 +84,7 @@ export class Room {
   render() { draw(this.scene, this.cam, this.at.exposure); }
   screen(v) { _a.copy(v).project(this.cam); return { x: (_a.x * 0.5 + 0.5) * gfx.w, y: (-_a.y * 0.5 + 0.5) * gfx.h }; }
   hearts(v, n = 3, size = 0.09) { this.fx.add('heart', v, { n, spread: 0.12, up: 0.3, size, life: 1.4 }); }
-  dispose() { for (const o of this.pets) o.m.dispose(); for (const o of this.people) o.h.dispose(); this.scene.traverse((o) => { if (o.geometry && !o.geometry.userData.keep && o.isMesh && !o.isSkinnedMesh) o.geometry.dispose?.(); }); this.scene.clear(); }
+  dispose() { for (const o of this.pets) o.m.dispose(); for (const o of this.people) o.h.dispose(); freeScene(this.scene); }
 }
 
 // 中途之家：沒有家的先住這裡，找到家的把照片掛在牆上
@@ -97,7 +97,7 @@ export async function hub(list, photos, guest) {
   k.push(1.85, 0, -1.18); F.counter(k, { w: 1.1, c: '#e6d8c0', n: 2 }); k.pop(); for (let i = 0; i < 5; i++) { k.push(2.05 + (i % 3) * 0.16, 0.875 + (i > 2 ? 0.075 : 0), -1.2); k.cyl(0.07, 0.07, 0.07, ['#e9b0a0', '#a9c0b4', '#ecd29a', '#a9c6d6', '#e9b0a0'][i], { n: 18, g: 0 }); k.pop(); } k.push(-2.0, 0, -1.15); F.plant(k, { s: 1.5, seed: 17 }); k.pop(); k.push(-2.75, 0, -1.4); k.box(0.95, 2.05, 0.06, '#9db8a8', { r: 0.02, m: 'wood' }); k.box(0.4, 0.5, 0.02, '#eef4ea', { y: 1.3, z: 0.04, r: 0.02, g: 0 }); k.ball(0.03, '#e2bd6a', { x: 0.36, y: 0.98, z: 0.06, n: 10, g: 0 }); k.pop(); k.push(2.9, 0, -0.9, -0.5); F.arm(k, { c: '#c9ab94' }); k.pop(); k.push(-3.6, 0, -0.9, 0.5); F.sofa(k, { w: 1.3 }); k.pop();
   // 曬照片的繩子
   for (const y of [2.62, 3.08]) k.tube([[-1.55, y + 0.08, -1.4], [0, y - 0.03, -1.36], [1.55, y + 0.08, -1.4]], 0.006, '#c7b08c', { n: 5, seg: 20, g: 0 }); R.light('room', 0, [-0.42, 0.78, -0.72]); R.at.exposure = 1.1; R.fill.intensity = 1.2; R.done(); await tick();
-  const N = 12, cv = document.createElement('canvas'); cv.width = 1024; cv.height = 936; const cx = cv.getContext('2d'), T = new THREE.CanvasTexture(cv); T.colorSpace = THREE.SRGBColorSpace; const M = new THREE.MeshLambertMaterial({ map: T }), nail = async (i, url, name) => { const im = new Image(); im.src = url; try { await im.decode(); } catch { return; } const X0 = (i % 4) * 256, Y0 = (i / 4 | 0) * 312; cx.fillStyle = '#fdfaf2'; cx.fillRect(X0, Y0, 256, 312); const s = Math.min(im.width, im.height); cx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, X0 + 16, Y0 + 16, 224, 224); cx.fillStyle = '#4a4a45'; fitText(cx, name, X0 + 128, Y0 + 276, 210, 40, FONT.hand); T.needsUpdate = true; const g = new THREE.PlaneGeometry(0.25, 0.305), u = g.attributes.uv; for (let j = 0; j < 4; j++) u.setXY(j, (X0 + u.getX(j) * 256) / 1024, 1 - (Y0 + (1 - u.getY(j)) * 312) / 936); const m = new THREE.Mesh(g, M), row = i % 2, cc = i >> 1, x = (cc % 2 ? -1 : 1) * ((cc + 1) >> 1) * 0.31 + (row ? 0.15 : 0), y = (row ? 3.08 : 2.62) - 0.03 + x * x * 0.045; m.position.set(x, y - 0.16, -1.352); m.rotation.z = Math.sin(i * 2.3) * 0.06; R.scene.add(m); }; photos.slice(-N).forEach((p, i) => nail(i, p.url, p.name));
+  const N = 12, cv = document.createElement('canvas'); cv.width = 1024; cv.height = 936; const cx = cv.getContext('2d'), T = new THREE.CanvasTexture(cv); T.colorSpace = THREE.SRGBColorSpace; T.userData.once = 1; const M = new THREE.MeshLambertMaterial({ map: T }), nail = async (i, url, name) => { const im = new Image(); im.src = url; try { await im.decode(); } catch { return; } const X0 = (i % 4) * 256, Y0 = (i / 4 | 0) * 312; cx.fillStyle = '#fdfaf2'; cx.fillRect(X0, Y0, 256, 312); const s = Math.min(im.width, im.height); cx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, X0 + 16, Y0 + 16, 224, 224); cx.fillStyle = '#4a4a45'; fitText(cx, name, X0 + 128, Y0 + 276, 210, 40, FONT.hand); T.needsUpdate = true; const g = new THREE.PlaneGeometry(0.25, 0.305), u = g.attributes.uv; for (let j = 0; j < 4; j++) u.setXY(j, (X0 + u.getX(j) * 256) / 1024, 1 - (Y0 + (1 - u.getY(j)) * 312) / 936); const m = new THREE.Mesh(g, M), row = i % 2, cc = i >> 1, x = (cc % 2 ? -1 : 1) * ((cc + 1) >> 1) * 0.31 + (row ? 0.15 : 0), y = (row ? 3.08 : 2.62) - 0.03 + x * x * 0.045; m.position.set(x, y - 0.16, -1.352); m.rotation.z = Math.sin(i * 2.3) * 0.06; R.scene.add(m); }; photos.slice(-N).forEach((p, i) => nail(i, p.url, p.name));
   const me = R.person(ME, -0.5, 0.017, 0.06, 32, 'floor', { look: 'cam' }); R.me = me; const used = { cat: 0, dog: 0 }; R.fit = () => R.aim({ ...(gfx.h > gfx.w ? { c: [0.02, 1.12, -0.2], h: 2.55 } : { c: [0.02, 1.33, -0.2], h: 2.95 }), w: 2.35, el: 0.13 }, true); R.fit(); const lod = list.length > 5 ? 3 : list.length > 2 ? 6 : 10; // 貓狗一多，毛就畫少一點
   if (guest) { const o = R.pet(guest, 0.36, 0.98, -1.62, -10, 'sit', { look: 'cam', stare: true }); o.guest = true; o.m.group.scale.multiplyScalar(0.96); }
   // 一隻一隻放進來，畫面不會卡住

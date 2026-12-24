@@ -1,7 +1,7 @@
 // 人物：頭髮、衣服、皮膚分開捏，邊緣才乾淨；手腳用反向運動學，所以抱、牽、放、拉都用同一套
 import * as THREE from 'three';
 import { sculpt, carve, SD } from './sculpt.js';
-import { Kit } from './kit.js';
+import { Kit, free } from './kit.js';
 import { Ground } from './ground.js';
 import { clamp, damp, lerp, smooth, wrap, TAU } from './util.js';
 
@@ -111,7 +111,7 @@ export class Human {
     this.blink -= dt; if (this.blink < 0) { this.blink = 1.5 + Math.random() * 4; this.bl = 0.14; } this.bl = Math.max(0, this.bl - dt); const mood = c.mood || 'smile', shut = mood === 'joy' || c.shut, close = this.bl > 0 ? 0.12 : 1; for (let i = 0; i < 2; i++) { this.eyes[i].visible = !shut; this.eyes[i].scale.y = close * (mood === 'wow' ? 1.18 : 1); this.lids[i].visible = !!shut; this.brow[i].position.y = HC[1] + (mood === 'worry' ? 0.036 : mood === 'wow' ? 0.046 : 0.032) - REST[HEAD][1]; this.brow[i].rotation.z = (i ? 1 : -1) * (mood === 'worry' ? -0.32 : 0.06) * -1; } const open = mood === 'joy' || mood === 'wow' || (c.talk && Math.sin(T * 13) > 0); const grin = mood === 'joy' && !c.talk; this.grin.visible = grin; this.mouth.visible = !!open && !grin; this.smile.visible = !open; this.smile.scale.y = mood === 'worry' ? 0.8 : mood === 'flat' ? -0.25 : -1;
   }
   handPos(i, v = new V3()) { return this.body.localToWorld(v.copy(this.hand[i])); }
-  dispose() { this.group.removeFromParent(); this.ground.dispose(); this.skel.dispose(); }
+  dispose() { this.group.removeFromParent(); free(this.group); this.ground.dispose(); this.skel.dispose(); }
 }
 function ik(A, T, l1, l2, pole, out) { _x.copy(T).sub(A); const d = _x.length(), L = clamp(d, 0.05, l1 + l2 - 0.003); _x.multiplyScalar(1 / (d || 1)); if (d > L) T.copy(A).addScaledVector(_x, L); const a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); _y.copy(pole).addScaledVector(_x, -pole.dot(_x)).normalize(); return out.copy(A).addScaledVector(_x, a).addScaledVector(_y, h); }
 let SG, AG, BG, GG; const grinG = () => (GG ||= new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2)); const memoSphere = () => (SG ||= new THREE.SphereGeometry(1, 14, 10)), arc = () => (AG ||= new THREE.TorusGeometry(0.0175, 0.0034, 6, 14, Math.PI).translate(0, -0.006, 0).scale(1, 0.72, 1)), browG = () => (BG ||= new THREE.CapsuleGeometry(0.0048, 0.026, 4, 8).rotateZ(Math.PI / 2));

@@ -111,7 +111,7 @@ document.addEventListener('visibilitychange', () => { audio.hush(document.hidden
 
 // ── 開始 ──
 import { Vector3 } from 'three'; const V = new Vector3(); let last = performance.now();
-function loop(t) { requestAnimationFrame(loop); const ms = t - last; last = t; if (!cur?.frame || covered) return; pace(ms); cur.frame(Math.min(0.05, ms / 1000)); }
+function loop(t) { requestAnimationFrame(loop); const ms = t - last; last = t; if (!cur?.frame || covered || gfx.r.getContext().isContextLost()) return; pace(ms); cur.frame(Math.min(0.05, ms / 1000)); }
 (async () => {
   initGfx($('#c')); audio.set(S.set.music, S.set.sfx); document.fonts.addEventListener('loadingdone', () => { clearTimeout(repaintSigns.t); repaintSigns.t = setTimeout(repaintSigns, 120); }); await loadPics();
   // 重新整理：留在原本的地方；現場不能中途接續，回到公布欄

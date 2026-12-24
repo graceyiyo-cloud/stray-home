@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sculpt } from './sculpt.js';
 import { painter, COATS } from './coats.js';
 import { Ground } from './ground.js';
+import { free } from './kit.js';
 import { clamp, damp, lerp, smooth, wrap, TAU } from './util.js';
 
 const HIPS = 0, SPINE = 1, CHEST = 2, NECK = 3, HEAD = 4, EARL = 5, EARR = 6, TAIL = 7, TN = 6, LEG = 13, PAW = 17; // 腿與腳的順序：左前、右前、左後、右後（牠自己的左邊是 +x）
@@ -246,5 +247,5 @@ export class Pet {
     const mo = Math.max(p.mouth, c.mouth || 0) * (cat ? 1 : 0.8 + 0.2 * Math.sin(T * 12)); this.mouthM.visible = mo > 0.05; this.mouthM.scale.set(0.7 + mo * 0.45, 0.25 + mo * 1.05, 1); if (this.whisk) this.whisk.rotation.x = 0;
   }
   headPos(v = new V3()) { return this.bones[HEAD].getWorldPosition(v); }
-  dispose() { this.group.removeFromParent(); this.ground.dispose(); for (const e of this.eyes) e.material.dispose(); this.skin.geometry.dispose(); this.fg.dispose(); this.skel.dispose(); }
+  dispose() { this.group.removeFromParent(); free(this.group); this.ground.dispose(); for (const e of this.eyes) e.material.dispose(); this.fg.dispose(); this.skel.dispose(); }
 }

@@ -57,6 +57,10 @@ export class Kit {
   }
 }
 
+// ── 還給顯示卡 ──
+// 模型、陰影貼圖、只有這個場景在用的圖。共用的模型下次畫的時候會自己再傳一次
+export function free(g) { g.traverse((o) => { if (o.isLight) o.dispose(); o.geometry?.dispose(); if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.material?.map?.userData.once) o.material.map.dispose(); }); }
+
 // ── 貼圖 ──
 const texCache = new Map();
 export function canvasTex(key, w, h, draw, { repeat = true, srgb = true, aniso = 8 } = {}) {

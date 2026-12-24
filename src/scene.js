@@ -1,6 +1,6 @@
 // 把地圖資料蓋成場景，並處理天色、路燈、雨
 import * as THREE from 'three';
-import { Kit, mat, U, canvasTex } from './kit.js';
+import { Kit, mat, U, canvasTex, free } from './kit.js';
 import * as P from './props.js';
 import * as S from './sights.js';
 import { car } from './vehicles.js';
@@ -71,5 +71,5 @@ export function buildPlace(L) {
   const van = new Kit(); car(van, { kind: 'van', c: '#f8f0e0', rescue: 1, n: 8 }); const vg = van.build(mat); vg.position.set(L.vanAt.x, 0, L.vanAt.z); vg.rotation.y = L.vanAt.r; scene.add(vg);
   return { scene, at, parts, steams, bushes, rain, van: vg, tris: k.tris };
 }
-export function freeScene(s) { s.traverse((o) => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose?.(); }); s.clear(); }
+export function freeScene(s) { free(s); s.clear(); }
 void clamp; void TAU;
