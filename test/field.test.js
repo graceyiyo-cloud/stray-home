@@ -1,8 +1,9 @@
 // 用機器人把每一關、夜巡都玩過，並檢查幾條重要規則。執行：npm test
-import { play } from './bot.js';
+import { brain, play } from './bot.js';
 import { Field, Nav } from '../src/field.js';
 import { layout, ORDER } from '../src/places.js';
 import { CASES, PETS, casePets, nightCase } from '../src/data.js';
+import { dist } from '../src/util.js';
 
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗', m); } }, step = (f, s, I = {}) => { for (let i = 0; i < s * 30; i++) f.step(1 / 30, I); };
 // 地圖：每個躲藏點都走得到
@@ -20,4 +21,18 @@ const T = {}, run = (k, pets, s, tag, max) => { const r = play(k, pets, { seed: 
 for (let s = 1; s <= 8; s++) for (const c of CASES) run(c.k, casePets(c, s), s, `${c.k} 第 ${s} 次`, 1);
 const calm = Object.values(T).flat().filter((r) => !r.scares).length, all = Object.values(T).flat().length; ok(calm / all > 0.9, `一次都不嚇到的比例 ${calm}/${all}`); let night = 0; for (let i = 1; i <= 60; i++) { const c = nightCase(i); if (run(c.k, casePets(c, i), i, `夜巡 ${i}`, 1.4).over) night++; }
 for (const c of CASES) { const r = play(c.k, casePets(c, 3), { seed: 3, noisy: true, max: 160 }); ok(r.t > 0, `${c.k} 橫衝直撞也不會當掉`); }
+// 玩到一半一直有人衝過來：跳起來一定會落地，躲藏點不會被佔著不放
+{
+  let air = 0, kept = 0; const free = (P) => !['done', 'carry', 'lead', 'caged', 'claw'].includes(P.st);
+  for (const c of CASES) for (let s = 1; s <= 4; s++) {
+    const f = new Field(c.k, casePets(c, s), { seed: s }), think = brain(f, {}), up = new Map(); let rush = 0, next = 6 + s;
+    while (!f.over && f.t < 160) {
+      let I = think() || {}; if (I.tool === null) delete I.tool; if (f.t > next) { rush = 1.2; next = f.t + 7 + s; }
+      if ((rush -= 1 / 30) > 0) { const P = f.pets.filter(free).sort((a, b) => dist(a, f.p) - dist(b, f.p))[0]; if (P) I = { yaw: Math.atan2(P.x - f.p.x, P.z - f.p.z), jx: 0, jy: -1, duck: false }; }
+      f.step(1 / 30, I); f.ev.length = 0; for (const P of f.pets) { const t = free(P) && !P.spot && P.y > 0.12 ? (up.get(P) || 0) + 1 : 0; up.set(P, t); if (t === 20) air++; }
+    }
+    for (const q of f.spots) if (q.who != null && q.k !== 'claw') { const P = f.pets[q.who]; if (P.spot !== q && P.goal !== q) kept++; }
+  }
+  ok(!air, `有 ${air} 次停在半空中`); ok(!kept, `有 ${kept} 個躲藏點被佔著不放`);
+}
 console.log(`七關各 8 次、夜巡 60 次：${CASES.map((c) => `${c.k} ${Math.min(...T[c.k].map((r) => r.t)).toFixed(0)}-${Math.max(...T[c.k].map((r) => r.t)).toFixed(0)}s`).join('  ')}  夜巡完成 ${night}/60`); console.log(bad ? `✗ ${bad}/${n} 項沒過` : `✓ ${n} 項全部通過`); process.exit(bad ? 1 : 0);

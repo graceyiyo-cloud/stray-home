@@ -14,7 +14,7 @@ const hinge = (k, x, y, z, f) => { const g = sub(f), o = new THREE.Group(); o.ad
 
 // ── 可以掀開的 ──
 export function carton(k, o, X) {
-  const w = o.w || 0.66, d = o.d || 0.5, h = o.h || 0.34, c = o.c || '#c9a27a', q = o.word ?? '易碎'; for (const s of [1, -1]) { k.box(w, h, 0.014, c, { z: s * d / 2, r: 0 }); k.box(0.014, h, d, shade(c, 0.95), { x: s * w / 2, r: 0 }); } k.box(w, 0.014, d, shade(c, 0.8), { r: 0 }); k.box(0.07, h, 0.004, '#dcc6a0', { z: d / 2 + 0.008, r: 0, g: 0 });
+  const w = o.w || 0.66, d = o.d || 0.5, h = o.h || 0.34, c = o.c || '#c9a27a', q = o.word ?? '易碎'; for (const s of [1, -1]) { k.box(w, h, 0.014, c, { z: s * d / 2, r: 0 }); k.box(0.014, h, d, shade(c, 0.95), { x: s * w / 2, r: 0 }); } k.box(w, 0.032, d, shade(c, 0.8), { r: 0 }); k.box(0.07, h, 0.004, '#dcc6a0', { z: d / 2 + 0.008, r: 0, g: 0 });
   if (q) { const uv = sign(`box${q}`, 120, 60, (x, W, H) => { x.clearRect(0, 0, W, H); x.strokeStyle = x.fillStyle = '#8d5f45'; x.lineWidth = 4; x.strokeRect(5, 5, W - 10, H - 10); fitText(x, q, W / 2, H / 2 + 2, W - 24, 40, FONT.hand); }); k.quad(0.2, 0.1, '#ffffff', { m: 'sign', uvr: uv, x: w * 0.27, y: h * 0.45, z: d / 2 + 0.009, rz: -0.05 }); }
   const fl = [], fs = []; for (const s of [1, -1]) { const [O, H] = hinge(k, 0, h, s * d / 2, (g) => g.box(w - 0.01, 0.01, d * 0.49, c, { z: -s * d * 0.245, r: 0, g: 0 })); fl.push([H, s]); X?.obj(O); } for (const s of [1, -1]) { const [O, H] = hinge(k, s * w / 2, h, 0, (g) => g.box(w * 0.3, 0.01, d - 0.02, shade(c, 0.94), { x: -s * w * 0.15, r: 0, g: 0 })); fs.push([H, s]); X?.obj(O); }
   const open = (v) => { for (const [H, s] of fl) H.rotation.x = s * lerp(0.42, 3.6, v); for (const [H, s] of fs) H.rotation.z = -s * lerp(2.2, 3.5, v); }; open(0); X?.part(o.id, { open });
